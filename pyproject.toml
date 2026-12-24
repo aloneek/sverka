@@ -1,0 +1,23 @@
+[project]
+name = "sverka"
+version = "0.1.0"
+description = "Находит на сайте то, что расходится: телефоны, цены, числа, реквизиты, отменённые факты"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.10", "certifi", "jinja2>=3.1", "lxml>=5", "openpyxl>=3.1", "playwright>=1.45"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pillow"]
+
+[project.scripts]
+sverka = "sverka.__main__:run"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["sverka"]
+
+[tool.setuptools.package-data]
+sverka = ["facts.json", "templates/*.j2"]

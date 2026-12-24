@@ -1,0 +1,105 @@
+[
+ {
+  "id": "google-ads",
+  "title": "Предлагается реклама в Google",
+  "since": "2022-03-03",
+  "pattern": "(?:Google[\\s.]*(?:Ads|AdWords)|\\bAdWords\\b|реклам\\w*\\s+(?:в|на)\\s+(?:Google|Гугл)|КМС\\s+Google)",
+  "except": "останов|недоступ|отказ|не\\s?работа|не\\s?показыва|заруб|за\\sрубеж|нерезидент|иностранн|экспорт|в\\sдругих\\sстранах|до\\s2022|ранее|раньше|сертифи|отключ|уш[её]л|бывш",
+  "now": "Google с марта 2022 года не показывает рекламу пользователям в России",
+  "source": "https://support.google.com/adspolicy/answer/11940285?hl=en",
+  "quote": "we will be temporarily pausing Google ads from serving to users located in Russia",
+  "checked": "2026-12-24",
+  "advice": "Убрать услугу или уточнить, что речь о рекламе за рубежом."
+ },
+ {
+  "id": "instagram-reklama",
+  "title": "Предлагается реклама в Instagram или Facebook",
+  "since": "2025-09-01",
+  "pattern": "(?:реклам\\w*|таргет\\w*)\\s[^.!?\\n]{0,40}?(?:Instagram|Инстаграм|Facebook|Фейсбук)",
+  "except": "запрещен[ао]? реклам|реклам\\w+ запрещ|нельзя|не\\s(?:вед[её]м|размещаем|запускаем)|до\\s(?:2022|2025)|раньше|ранее",
+  "now": "Реклама на площадках организаций, запрещённых в России, не допускается: закон «О рекламе», статья 5, часть 10.7",
+  "source": "https://www.consultant.ru/document/cons_doc_LAW_502592/b004fed0b70d0f223e4a81f8ad6cd92af90a7e3b/",
+  "quote": "Не допускается распространение рекламы на информационных ресурсах иностранной или международной организации, деятельность которой признана нежелательной",
+  "checked": "2026-12-24",
+  "advice": "Убрать услугу со страницы."
+ },
+ {
+  "id": "skype",
+  "title": "В контактах указан Skype",
+  "since": "2025-05-05",
+  "pattern": "\\bskype\\b|\\bскайп(?:а|у|е|ом)?\\b",
+  "except": "закры|не\\s?работа|teams|раньше|ранее|вместо",
+  "everywhere": false,
+  "now": "Skype закрыт 5 мая 2025 года",
+  "source": "https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know",
+  "quote": "As of May 5th, 2025, Skype is retired",
+  "checked": "2026-12-24",
+  "advice": "Заменить на мессенджер, в котором вы отвечаете."
+ },
+ {
+  "id": "icq",
+  "title": "В контактах указан ICQ",
+  "since": "2024-06-26",
+  "pattern": "\\bicq\\b",
+  "except": "закры|не\\s?работа|раньше|ранее|вместо",
+  "now": "ICQ больше не работает",
+  "source": "https://icq.com/",
+  "quote": "Service stopped working",
+  "checked": "2026-12-24",
+  "advice": "Убрать из контактов."
+ },
+ {
+  "id": "nds-20",
+  "title": "Указан НДС 20 %",
+  "since": "2026-01-01",
+  "pattern": "НДС\\s*(?:\\(?\\s*20\\s?%|в\\sразмере\\s20|по\\sставке\\s20)|20\\s?%\\s*НДС|(?:с|включая)\\sНДС\\s20",
+  "except": "до\\s(?:1\\sянваря\\s)?2026|(?:201|202[0-5])\\d*|был|раньше|22\\s?%",
+  "now": "С 1 января 2026 года основная ставка НДС 22 %",
+  "source": "https://www.nalog.gov.ru/rn77/about_fts/about_nalog/16594097/",
+  "quote": "О порядке перехода со ставки НДС 20% на ставку 22%",
+  "checked": "2026-12-24",
+  "advice": "Исправить ставку и проверить цены с налогом."
+ },
+ {
+  "id": "shtraf-soglasie",
+  "title": "Штраф за данные без согласия указан по старым правилам",
+  "since": "2025-05-30",
+  "pattern": "штраф[^.!?\\n]{0,140}(?<!\\d)(?:75|150|300)\\s?(?:000|тыс)[^.!?\\n]{0,80}",
+  "except": "700\\s?(?:000|тыс)|до\\s30\\sмая|раньше|ранее|был",
+  "near": "персональн|согласи|152",
+  "now": "Для компаний штраф за обработку без письменного согласия от 300 000 до 700 000 ₽: КоАП, статья 13.11, часть 2",
+  "source": "https://www.consultant.ru/document/cons_doc_LAW_34661/1f421640c6775ff67079ebde06a7d2f6d17b96db/",
+  "quote": "на юридических лиц - от трехсот тысяч до семисот тысяч рублей",
+  "checked": "2026-12-24",
+  "advice": "Обновить суммы по действующей редакции.",
+  "everywhere": true
+ },
+ {
+  "id": "whatsapp-nomer",
+  "rule": "whatsapp",
+  "title": "Номер в ссылке WhatsApp",
+  "now": "В ссылке wa.me должен стоять полный номер в международном формате",
+  "source": "https://faq.whatsapp.com/5913398998672934/?locale=ru_RU",
+  "quote": "полный номер телефона в международном формате",
+  "browser": true,
+  "checked": "2026-12-24"
+ },
+ {
+  "id": "universal-analytics",
+  "rule": "schetchik",
+  "title": "Счётчик Universal Analytics",
+  "now": "Не принимает данные с 1 июля 2023 года",
+  "source": "https://support.google.com/analytics/answer/9355666?hl=en",
+  "quote": "standard Universal Analytics properties stopped processing data",
+  "checked": "2026-12-24"
+ },
+ {
+  "id": "politika-dannyh",
+  "rule": "bitaya-politika",
+  "title": "Политика данных в открытом доступе",
+  "now": "152-ФЗ, ст. 18.1: доступ к политике должен быть неограниченным",
+  "source": "https://www.consultant.ru/document/cons_doc_LAW_61801/eeeebe22bf738fd65bb66b95cc278911ae2525ee/",
+  "quote": "обязан опубликовать или иным образом обеспечить неограниченный доступ к документу, определяющему его политику",
+  "checked": "2026-12-24"
+ }
+]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Сверка сайта {{ host }}</title>
+<style>
+:root { --ink: #17201d; --soft: #56625d; --line: #cfd6d2; --bad: #b3261e; --ok: #1f6b4a; --ask: #7a5200; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 "PT Sans", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 48px 24px 80px; }
+h1, h2, h3 { font-family: "PT Serif", Georgia, "Times New Roman", serif; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 44px); margin: 0 0 8px; overflow-wrap: anywhere; }
+h2 { font-size: 26px; margin: 56px 0 0; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+h3 { font-size: 21px; margin: 0 0 14px; }
+a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.meta { color: var(--soft); margin: 0; }
+.sum { font-size: 21px; margin: 24px 0 0; max-width: 40em; }
+.note { border-left: 4px solid var(--ink); padding: 2px 0 2px 16px; margin: 24px 0 0; max-width: 44em; }
+.row { padding: 28px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; }
+.side span { display: block; color: var(--soft); font-size: 15px; }
+.side b { display: block; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.side b.long { font-size: 17px; font-weight: 400; }
+.neq { text-align: center; font: 700 34px/1 "PT Serif", Georgia, serif; color: var(--bad); }
+.ask .neq { color: var(--ask); }
+.tag { display: inline-block; margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--ask); }
+.tag.new { color: var(--bad); }
+.row img { display: block; width: 100%; max-width: 760px; height: auto; margin: 18px 0 0; border: 1px solid var(--line); }
+dl { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 16px; margin: 18px 0 0; }
+dt { color: var(--soft); } dd { margin: 0; }
+ul.clean { columns: 2; column-gap: 40px; padding: 0; margin: 20px 0 0; list-style: none; }
+ul.clean li { break-inside: avoid; padding: 6px 0 6px 28px; position: relative; }
+ul.clean li::before { content: "="; position: absolute; left: 4px; font-weight: 700; color: var(--ok); }
+.more { margin: 20px 0 0; font-weight: 700; }
+ul.rest { list-style: none; margin: 8px 0 0; padding: 0; } ul.rest li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.rest span { color: var(--bad); font-weight: 700; } ul.rest a { color: var(--soft); }
+.limits p { max-width: 44em; }
+@media (max-width: 620px) {
+  main { padding: 28px 16px 56px; }
+  .pair { grid-template-columns: 1fr; gap: 4px; } .neq { text-align: left; padding: 2px 0; }
+  dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 8px; } ul.clean { columns: 1; }
+}
+@media print { body { font-size: 11pt; } main { max-width: none; padding: 0; } h2 { margin-top: 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{ host }}</h1>
+  <p class="meta">Сверка сайта, {{ day }}. Проверено страниц: {{ pages }}{% if limited %}, это не весь сайт{% endif %}.</p>
+  <p class="sum">{{ summary }}</p>
+  {% if intro %}<p class="note">{{ intro }}</p>{% endif %}
+
+  {% for group, items in groups %}
+  <h2>{{ group }}</h2>
+  {% for f, rest in items %}
+  <section class="row{% if not f.sure %} ask{% endif %}">
+    {% if f.state == 'новое' %}<span class="tag new">Появилось с прошлой проверки</span>{% endif %}
+    {% if not f.sure %}<span class="tag">Уточнить у владельца сайта</span>{% endif %}
+    <h3>{{ f.title }}</h3>
+    <div class="pair">
+      <div class="side"><span>{{ f.left.label }}</span><b{% if f.left.value|length > 60 %} class="long"{% endif %}>{{ f.left.value }}</b></div>
+      <div class="neq" aria-label="не совпадает">≠</div>
+      <div class="side"><span>{{ f.right.label }}</span><b{% if f.right.value|length > 60 %} class="long"{% endif %}>{{ f.right.value }}</b></div>
+    </div>
+    {% if f.image %}<img src="{{ f.image }}" alt="Место на странице: {{ f.left.value }}" loading="lazy">{% endif %}
+    <dl>
+      <dt>Где</dt><dd><a href="{{ f.url }}">{{ f.url|address }}</a>{% if f.pages > 1 %} и ещё {{ f.pages - 1 }} {{ (f.pages - 1)|pages }}{% endif %}{% if f.code != 'fakt' and f.right.url and f.right.url != f.url %}<br>и <a href="{{ f.right.url }}">{{ f.right.url|address }}</a>{% endif %}</dd>
+      {% if f.code == 'fakt' %}<dt>Источник</dt><dd><a href="{{ f.right.url }}">{{ f.right.url|address }}</a></dd>{% endif %}
+
+      {% if f.why %}<dt>Чем мешает</dt><dd>{{ f.why }}</dd>{% endif %}
+      {% if f.fix %}<dt>Что сделать</dt><dd>{{ f.fix }}</dd>{% endif %}
+      {% if f.note %}<dt>Подробнее</dt><dd>{{ f.note }}</dd>{% endif %}
+      {% if f.seen == 'не видно' %}<dt>В браузере</dt><dd>На экране этого места не видно: оно в меню, в окне или скрыто.</dd>{% endif %}
+    </dl>
+    {% if rest %}
+    <p class="more">Таких мест ещё {{ rest|length }}:</p>
+    <ul class="rest">{% for r in rest %}<li>{{ r.left.value }} <span>≠</span> {{ r.right.value }}<br><a href="{{ r.url }}">{{ r.url|address }}</a>{% if r.pages > 1 %} и ещё {{ r.pages - 1 }} {{ (r.pages - 1)|pages }}{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% endfor %}
+
+  {% if fixed %}
+  <h2>Исправлено с прошлой проверки</h2>
+  <ul class="clean">{% for f in fixed %}<li>{{ f.title }}: {{ f.left.value }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Здесь расхождений нет</h2>
+  <ul class="clean">{% for t in clean %}<li>{{ t }}</li>{% endfor %}</ul>
+
+  <h2>Границы проверки</h2>
+  <div class="limits">
+    <p>Программа сравнивает сайт с ним самим и с базой из {{ facts }} проверенных фактов. Какой из двух номеров верный, знает только владелец.</p>
+    {% for name, why in skipped %}<p>Не проверено: {{ name[0]|lower }}{{ name[1:] }}. Причина: {{ why }}.</p>{% endfor %}
+
+    <p>Формы не отправлялись, звонков не было, страницы за входом не открывались.{% if closed %} Адресов, закрытых в robots.txt: {{ closed }}, они пропущены.{% endif %}</p>
+  </div>
+</main>
+</body>
+</html>
