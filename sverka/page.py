@@ -17,6 +17,7 @@ DROP = '//script|//style|//noscript|//template|//svg|//iframe|//object|//textare
 DATA = re.compile(r'"\s*:\s*["\[{\d].*"\s*:')          # строка с данными скрипта, а не текст для человека
 SPACE = re.compile(r'[\s\u00a0\u00ad\u2000-\u200d\u202f\u205f\u2060\u3000\ufeff]+')
 EMAIL = re.compile(r'(?<![a-z0-9_.+-])[a-z0-9_+-](?:[a-z0-9_.+-]*[a-z0-9_+-])?@[a-zа-яё0-9](?:[a-zа-яё0-9-]*[a-zа-яё0-9])?(?:\.[a-zа-яё0-9-]+)*\.[a-zа-яё]{2,}', re.I)
+EXAMPLE = re.compile(r'\b(?:вида|например|типа|формата|вроде)[\s:,«("]*$', re.I)
 PHONE = re.compile(r'(?<![\d+])(?:\+\s?|\()?(?:\d[\s().\-‑–/]{0,3}){9,14}\d(?!\d)')
 PRICE = re.compile(r'(?:\b(от|до)\s*)?(?<![\d.,])(\d{1,3}(?:[ .]\d{3})+|\d{3,8}|\d{1,3}(?=\s*тыс))(?:,\d\d)?\s*(тыс\.?|т\.)?\s*(?:₽|руб\b|руб\.|рублей|рубля|р\.)', re.I)
 
@@ -235,4 +236,4 @@ class Page:
     @cached_property
     def mails(self) -> list[str]:
         """Адреса почты, которые видит человек."""
-        return [e.lower() for line in self.root.itertext() for e in EMAIL.findall(line)]
+        return [m[0].lower() for line in self.root.itertext() for m in EMAIL.finditer(line) if not EXAMPLE.search(line[:m.start()])]

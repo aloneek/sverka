@@ -74,3 +74,12 @@ def test_no_answer_is_not_reported_as_fine(tmp_path):
 def test_silent_dns_is_counted():
     site = one_page('<p>a@firma.ru</p>')
     assert play(o.outside(Net(MX={'Status': 2}), site)) == [] and list(site.skipped) == ['pochta-domen']
+
+
+def test_example_address_is_not_a_contact():
+    """Прайс студии: «корпоративные адреса вида info@vashmagazin.ru». Это образец, писать туда никто не будет."""
+    site = one_page('<p>Корпоративные адреса вида info@vashmagazin.ru</p><p>Почта (например, zakaz@vashsait.ru)</p>')
+    net = Net(MX={'Status': 3})
+    assert play(o.outside(net, site)) == [] and net.asked == []
+    live = one_page('<p>Адреса вида info@firma.ru</p><p>Пишите: info@firma.ru</p>')
+    assert [f.left.value for f in play(o.outside(Net(MX={'Status': 3}), live))] == ['info@firma.ru']
