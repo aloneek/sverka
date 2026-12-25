@@ -119,7 +119,7 @@ class Crawler:
                         continue
                     parts = urlsplit(a.url)
                     link = tidy(a.url)
-                    if parts.query or FILES.search(parts.path) or link.rstrip('/') in seen or '{' in a.href or len(link) > 300:
+                    if a.raw.startswith('#') or parts.query or FILES.search(parts.path) or link.rstrip('/') in seen or '{' in a.href or len(link) > 300:
                         continue
                     seen.add(link.rstrip('/'))
                     queue.append((rank(link, depth + 1, a.zone), depth + 1, link, (page.url, a.text, a.zone, a.raw)))

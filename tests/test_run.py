@@ -148,3 +148,19 @@ def test_robots_groups():
 def test_menu_goes_before_the_blog():
     menu, plain, blog = (rank(f'https://firma.ru/{p}', 1, z) for p, z in (('kontekstnaya-reklama', 'шапка'), ('raz', 'текст'), ('blog/x', 'шапка')))
     assert menu < plain < blog
+
+
+def test_anchor_stays_on_its_page_whatever_the_base():
+    async def moved(request):              # после переезда с конструктора в шапке остаётся чужой <base>
+        if request.path != '/':
+            return web.Response(status=404)
+        return web.Response(text='<html><head><base href="/tilda/uslugi/"></head><body><a href="#form">Заявка</a> <a href="ceny.html">Цены</a></body></html>', content_type='text/html')
+
+    async def go():
+        server, base = await serve(moved)
+        try:
+            async with session() as http:
+                return await Crawler(http, delay=0).run(base)
+        finally:
+            await server.cleanup()
+    assert [b.raw for b in play(go()).broken] == ['ceny.html'], 'якорь ведёт по своей странице, а обычная ссылка и правда битая'
