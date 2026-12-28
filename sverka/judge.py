@@ -68,7 +68,13 @@ async def read(session: aiohttp.ClientSession, server: str, text: str, name: str
             answer = json.loads((await r.json(content_type=None))['choices'][0]['message']['content'])
     except (aiohttp.ClientError, asyncio.TimeoutError, KeyError, IndexError, TypeError, ValueError):
         return None
-    return answer if isinstance(answer, dict) and isinstance(answer.get('ошибка'), bool) else None
+    if not isinstance(answer, dict) or set(answer) != set(SCHEMA['required']) or not isinstance(answer['ошибка'], bool):
+        return None
+    for key in ('о_чём_первое', 'о_чём_второе'):
+        value = answer[key]
+        if not isinstance(value, str) or not value.strip() or len(value) > SCHEMA['properties'][key]['maxLength']:
+            return None
+    return answer
 
 
 async def reread(session: aiohttp.ClientSession, server: str, site: Site, found: list[Finding], name: str = '') -> tuple[list[Finding], list[Finding]]:

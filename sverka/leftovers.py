@@ -29,7 +29,8 @@ STUBS = re.compile(r'lorem ipsum|dolor sit amet|consectetur adipiscing|\[object 
 HINT = re.compile(r'формат|введите|например|маск|пример|placeholder|образец|[«"“]\s*lorem|рыб', re.I)
 LOCAL = re.compile(r'^(?:localhost|127\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$|\.(?:local|test|tilda\.ws)$', re.I)
 DRAFT = re.compile(r'^(?:test|dev|stage|staging)\d*\.', re.I)
-LAW = re.compile(r'политик\w+|персональн\w+ данн|конфиденциальн|соглас\w+ на обработк|privacy|оферт', re.I)
+PRIVACY = re.compile(r'политик\w+|персональн\w+ данн|конфиденциальн|соглас\w+ на обработк|privacy', re.I)
+LAW = re.compile(PRIVACY.pattern + r'|оферт', re.I)
 SITE_NAMED = re.compile(r'(?:сайт\w*|интернет-ресурс\w*|домен\w*|адрес\w*|расположенн\w+)[^.!?\n]{0,70}?((?:https?://)?(?:www\.)?[a-zа-яё0-9-]+(?:\.[a-zа-яё0-9-]+)*\.(?:ru|рф|com|net|org|su|pro|online|site|shop|store|agency|digital|studio|group|info|biz|example))\b', re.I)
 SERVICES = re.compile(r'yandex|яндекс|google|vk\.|mail\.ru|telegram|t\.me|whatsapp|facebook|instagram|bitrix|amocrm|calltouch|roistat|jivo|metri[ck]a|gov\.ru|rkn|consultant|garant|cookie|mozilla|opera|apple|microsoft|tilda|unisender|sendpulse|carrot', re.I)
 
@@ -66,7 +67,7 @@ def dead_links(site: Site) -> Iterator[Finding]:
     for b in site.broken:
         if '/cdn-cgi/' in b.url:           # так Cloudflare прячет почту от роботов, у человека ссылка работает
             continue
-        law = LAW.search(b.text) or re.search(r'polit|privac|soglas|personal|oferta', b.url, re.I)
+        law = PRIVACY.search(b.text) or re.search(r'polit|privac|soglas|personal', urlsplit(b.url).path, re.I)
         yield Finding(DEAD_LAW if law else DEAD, b.source, Side('Ссылка', b.text or 'без подписи', b.text), Side('Ответ сервера', f'{b.status}, {b.url}'), href=b.raw, text=b.text)
 
 

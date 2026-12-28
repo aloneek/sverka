@@ -20,4 +20,4 @@ build-backend = "setuptools.build_meta"
 packages = ["sverka"]
 
 [tool.setuptools.package-data]
-sverka = ["facts.json", "templates/*.j2"]
+sverka = ["facts.json", "templates/*.j2", "primer/*.html", "primer/*.txt", "primer/*/*.html"]

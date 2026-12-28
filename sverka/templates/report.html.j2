@@ -56,7 +56,7 @@ ul.rest span { color: var(--bad); font-weight: 700; } ul.rest a { color: var(--s
   <h2>{{ group }}</h2>
   {% for f, rest in items %}
   <section class="row{% if not f.sure %} ask{% endif %}">
-    {% if f.state == 'новое' %}<span class="tag new">Появилось с прошлой проверки</span>{% endif %}
+    {% if f.state == 'новое' %}<span class="tag new">Появилось с прошлой проверки</span>{% elif f.state == 'осталось' %}<span class="tag">Осталось с прошлой проверки</span>{% endif %}
     {% if not f.sure %}<span class="tag">Уточнить у владельца сайта</span>{% endif %}
     <h3>{{ f.title }}</h3>
     <div class="pair">
@@ -76,7 +76,7 @@ ul.rest span { color: var(--bad); font-weight: 700; } ul.rest a { color: var(--s
     </dl>
     {% if rest %}
     <p class="more">Таких мест ещё {{ rest|length }}:</p>
-    <ul class="rest">{% for r in rest %}<li>{{ r.left.value }} <span>≠</span> {{ r.right.value }}<br><a href="{{ r.url }}">{{ r.url|address }}</a>{% if r.pages > 1 %} и ещё {{ r.pages - 1 }} {{ (r.pages - 1)|pages }}{% endif %}</li>{% endfor %}</ul>
+    <ul class="rest">{% for r in rest %}<li>{% if r.state %}{{ r.state }}: {% endif %}{{ r.left.value }} <span>≠</span> {{ r.right.value }}<br><a href="{{ r.url }}">{{ r.url|address }}</a>{% if r.pages > 1 %} и ещё {{ r.pages - 1 }} {{ (r.pages - 1)|pages }}{% endif %}</li>{% endfor %}</ul>
     {% endif %}
   </section>
   {% endfor %}
@@ -87,10 +87,16 @@ ul.rest span { color: var(--bad); font-weight: 700; } ul.rest a { color: var(--s
   <ul class="clean">{% for f in fixed %}<li>{{ f.title }}: {{ f.left.value }}</li>{% endfor %}</ul>
   {% endif %}
 
-  <h2>Здесь расхождений нет</h2>
+  {% if unchecked %}
+  <h2>Не перепроверено</h2>
+  <ul>{% for f in unchecked %}<li>{{ f.title }}: {{ f.left.value }} (<a href="{{ f.url }}">{{ f.url|address }}</a>)</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if not error %}
+  <h2>На проверенных страницах расхождений нет по этим пунктам</h2>
   <ul class="clean">{% for t in clean %}<li>{{ t }}</li>{% endfor %}</ul>
 
-  <h2>Границы проверки</h2>
+  {% endif %}\n  <h2>Границы проверки</h2>
   <div class="limits">
     <p>Программа сравнивает сайт с ним самим и с базой из {{ facts }} проверенных фактов. Какой из двух номеров верный, знает только владелец.</p>
     {% for name, why in skipped %}<p>Не проверено: {{ name[0]|lower }}{{ name[1:] }}. Причина: {{ why }}.</p>{% endfor %}

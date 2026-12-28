@@ -69,7 +69,7 @@ def old_footer(site: Site) -> Iterator[Finding]:
                 break
     old = [(url, line) for url, line, stale in lines if stale]
     if len(old) * 2 > len(lines):
-        yield Finding(FOOTER, old[0][0], Side('В подвале', old[0][1][:120], old[0][1]), Side('Сейчас', str(site.today.year)), text=old[0][1], pages=len(old))
+        yield Finding(FOOTER, old[0][0], Side('В подвале', old[0][1][:120], old[0][1]), Side('Сейчас', str(site.today.year)), text=old[0][1], pages=len(old), urls={url for url, _ in old})
 
 
 def dead_counter(site: Site) -> Iterator[Finding]:
@@ -107,7 +107,7 @@ def stale_facts(site: Site) -> Iterator[Finding]:
         if places:
             *_, quote, page, words = min(places, key=lambda p: p[:3])
             yield Finding(FACT, page.url, Side('На сайте', quote, quote), Side('На самом деле', fact['now'], url=fact['source']), sure=False,
-                          note=fact['advice'], text=words, title=fact['title'], pages=len({p[4].url for p in places}))
+                          note=fact['advice'], text=words, title=fact['title'], urls={p[4].url for p in places})
 
 
 CHECKS = (past_offers, old_title, old_footer, dead_counter, stale_facts)

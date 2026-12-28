@@ -1,12 +1,56 @@
 {
  "site": "belaya-vorona.example",
+ "port": null,
  "day": "2026-12-24",
  "pages": 10,
+ "checked": [
+  "https://belaya-vorona.example/",
+  "https://belaya-vorona.example/uslugi/",
+  "https://belaya-vorona.example/voprosy.html",
+  "https://belaya-vorona.example/kontakty.html",
+  "https://belaya-vorona.example/politika.html",
+  "https://belaya-vorona.example/o-kompanii.html",
+  "https://belaya-vorona.example/uslugi/okna.html",
+  "https://belaya-vorona.example/uslugi/generalnaya.html",
+  "https://belaya-vorona.example/blog/",
+  "https://belaya-vorona.example/blog/kak-my-rosli.html"
+ ],
  "limited": false,
  "closed": 1,
- "skipped": {},
+ "skipped": {
+  "pochta-domen": "демо работает без сети",
+  "telegram-net": "демо работает без сети",
+  "mail-pages": "нужно хотя бы четыре страницы с одним сопоставимым контактом",
+  "chisla": "нужно второе чтение, а модель не подключена"
+ },
+ "error": "",
+ "summary": "15 расхождений. 3 важных: из-за них теряются обращения или грозит штраф. По 6 нужен ответ владельца сайта.",
  "found": [
   {
+   "evidence": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
    "code": "tel-drugoy",
    "title": "При нажатии набирается другой номер",
    "group": "Связь с клиентом",
@@ -25,12 +69,19 @@
     "url": "https://belaya-vorona.example/"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Человек видит один номер, а телефон звонит на другой.",
    "fix": "Исправить номер в ссылке или на экране.",
-   "shot": "snimki/4d79e6f3.png"
+   "shot": "",
+   "id": "3b98c81df3b1e42df88cf9d5"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
    "code": "pochta-oshibka",
    "title": "Адрес почты в ссылке с ошибкой",
    "group": "Связь с клиентом",
@@ -49,12 +100,19 @@
     "url": "https://belaya-vorona.example/kontakty.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Письмо по нажатию может не уйти: в адресе лишний или потерянный знак.",
    "fix": "Исправить адрес в ссылке.",
-   "shot": "snimki/62be5577.png"
+   "shot": "",
+   "id": "67be0c5cb46a50464366fde5"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
    "code": "whatsapp",
    "title": "Ссылка WhatsApp не откроет чат",
    "group": "Связь с клиентом",
@@ -73,36 +131,19 @@
     "url": "https://belaya-vorona.example/kontakty.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "WhatsApp принимает только международный номер: для России он начинается с 7.",
    "fix": "Заменить номер в ссылке на 7 и десять цифр.",
-   "shot": "snimki/82463204.png"
+   "shot": "",
+   "id": "0d2b6aa57e3cf8c23550911d"
   },
   {
-   "code": "cena-poisk",
-   "title": "В описании для поиска другая цена",
-   "group": "Противоречия",
-   "weight": 3,
-   "sure": true,
-   "url": "https://belaya-vorona.example/",
-   "pages": 1,
-   "left": {
-    "label": "В описании",
-    "value": "2 500 ₽",
-    "url": "https://belaya-vorona.example/"
-   },
-   "right": {
-    "label": "На странице",
-    "value": "1 800 ₽, 3 200 ₽, 6 900 ₽",
-    "url": "https://belaya-vorona.example/"
-   },
-   "note": "Текст для поиска: «Уборка квартир от 2 500 ₽. Приедем в день обращения.»",
-   "seen": "",
-   "why": "Описание видно в выдаче: человек приходит за одной ценой, а на странице другая.",
-   "fix": "Обновить title и description вместе с ценой на странице.",
-   "shot": ""
-  },
-  {
+   "evidence": [
+    "https://belaya-vorona.example/"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/"
+   ],
    "code": "razmetka-tel",
    "title": "В разметке для поисковиков другой телефон",
    "group": "Связь с клиентом",
@@ -124,9 +165,47 @@
    "seen": "",
    "why": "Разметку читают поисковики и ИИ-помощники: в ответе может появиться этот номер.",
    "fix": "Записать в разметку номер, который стоит на сайте.",
-   "shot": ""
+   "shot": "",
+   "id": "573cc05aef76bf2cae345b68"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/"
+   ],
+   "code": "cena-poisk",
+   "title": "В описании для поиска другая цена",
+   "group": "Противоречия",
+   "weight": 3,
+   "sure": false,
+   "url": "https://belaya-vorona.example/",
+   "pages": 1,
+   "left": {
+    "label": "В описании",
+    "value": "2 500 ₽",
+    "url": "https://belaya-vorona.example/"
+   },
+   "right": {
+    "label": "На странице",
+    "value": "3 200 ₽",
+    "url": "https://belaya-vorona.example/"
+   },
+   "note": "Текст для поиска: «Уборка квартир от 2 500 ₽. Приедем в день обращения.». На странице: «Поддерживающая уборка от 3 200 ₽»",
+   "seen": "",
+   "why": "Описание видно в выдаче: человек приходит за одной ценой, а на странице другая.",
+   "fix": "Обновить title и description вместе с ценой на странице.",
+   "shot": "",
+   "id": "aea374a125bd0682fd520853"
+  },
+  {
+   "evidence": [
+    "https://belaya-vorona.example/politika.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/politika.html"
+   ],
    "code": "politika",
    "title": "Политика данных написана для другого сайта",
    "group": "Не дочищено",
@@ -145,12 +224,37 @@
     "url": "https://belaya-vorona.example/politika.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Документ скопировали: свой сайт в нём не назван, назван чужой.",
    "fix": "Вписать свой адрес и свою компанию.",
-   "shot": "snimki/85287cfc.png"
+   "shot": "",
+   "id": "7ec9e367097e1a801a7657c0"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
    "code": "soc-koren",
    "title": "Значок соцсети ведёт на её главную страницу",
    "group": "Связь с клиентом",
@@ -169,12 +273,19 @@
     "url": "https://belaya-vorona.example/"
    },
    "note": "",
-   "seen": "не видно",
+   "seen": "",
    "why": "Ссылка осталась от шаблона: вместо страницы компании открывается общая лента.",
    "fix": "Поставить адрес своей страницы или убрать значок.",
-   "shot": ""
+   "shot": "",
+   "id": "db31a68a6ec1f0d531ec0915"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/voprosy.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/voprosy.html"
+   ],
    "code": "zaglushka",
    "title": "На странице осталась заглушка",
    "group": "Не дочищено",
@@ -193,12 +304,19 @@
     "url": "https://belaya-vorona.example/voprosy.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Видно, что страницу не доделали.",
    "fix": "Вписать настоящий текст или убрать блок.",
-   "shot": "snimki/e7328114.png"
+   "shot": "",
+   "id": "fd73f55ba2243c9d27f34866"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/o-kompanii.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/o-kompanii.html"
+   ],
    "code": "rekvizity",
    "title": "В реквизитах ошибка",
    "group": "Не дочищено",
@@ -217,12 +335,19 @@
     "url": "https://belaya-vorona.example/o-kompanii.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Контрольная цифра не сходится: такого номера не бывает.",
    "fix": "Сверить номер со свидетельством.",
-   "shot": "snimki/a6457e6e.png"
+   "shot": "",
+   "id": "f5c2778418fb6042040f1ef1"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/"
+   ],
    "code": "srok",
    "title": "Срок акции прошёл, а она на сайте",
    "group": "Просрочено",
@@ -241,12 +366,20 @@
     "url": "https://belaya-vorona.example/"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Клиент просит обещанную скидку или решает, что сайт забросили.",
    "fix": "Убрать предложение или поставить новую дату.",
-   "shot": "snimki/f9cc5f6c.png"
+   "shot": "",
+   "id": "d1a61d016cd4a359d94c0999"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/"
+   ],
    "code": "cena-kartochka",
    "title": "Цена в карточке и на странице услуги разная",
    "group": "Противоречия",
@@ -265,12 +398,20 @@
     "url": "https://belaya-vorona.example/uslugi/generalnaya.html"
    },
    "note": "Карточка: «Генеральная уборка от 6 900 ₽ Подробнее»",
-   "seen": "видно",
+   "seen": "",
    "why": "Клиент замечает разницу и начинает торговаться или уходит.",
    "fix": "Привести цену к одной или пояснить, чем условия отличаются.",
-   "shot": "snimki/b51b2eee.png"
+   "shot": "",
+   "id": "d2c38ae51a308195600b9641"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/o-kompanii.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/"
+   ],
    "code": "stazh",
    "title": "Стаж не сходится с годом основания",
    "group": "Противоречия",
@@ -289,36 +430,19 @@
     "url": "https://belaya-vorona.example/o-kompanii.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Число поставили однажды и забыли: год идёт, а стаж нет.",
    "fix": "Считать стаж от года основания или писать только год.",
-   "shot": "snimki/2f7c3ebc.png"
+   "shot": "",
+   "id": "d03eb586a3d0d5eee7775b22"
   },
   {
-   "code": "chisla",
-   "title": "Числа о компании расходятся",
-   "group": "Противоречия",
-   "weight": 2,
-   "sure": false,
-   "url": "https://belaya-vorona.example/",
-   "pages": 1,
-   "left": {
-    "label": "Здесь",
-    "value": "Нам доверяют более 900 клиентов, в команде 25 специалистов",
-    "url": "https://belaya-vorona.example/"
-   },
-   "right": {
-    "label": "А здесь",
-    "value": "В штате 40 специалистов, у нас 950 клиентов",
-    "url": "https://belaya-vorona.example/o-kompanii.html"
-   },
-   "note": "",
-   "seen": "видно",
-   "why": "На разных страницах разный размер команды или число проектов.",
-   "fix": "Выбрать одно число и поставить его везде.",
-   "shot": "snimki/ec1e01b5.png"
-  },
-  {
+   "evidence": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
    "code": "fakt",
    "title": "В контактах указан Skype",
    "group": "Просрочено",
@@ -337,12 +461,19 @@
     "url": "https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "",
    "fix": "Заменить на мессенджер, в котором вы отвечаете.",
-   "shot": "snimki/289ebea9.png"
+   "shot": "",
+   "id": "7f27f06649004203a28887a2"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/kontakty.html"
+   ],
    "code": "bitaya",
    "title": "Ссылка ведёт на страницу, которой нет",
    "group": "Не дочищено",
@@ -361,12 +492,37 @@
     "url": "https://belaya-vorona.example/kontakty.html"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Посетитель упирается в ошибку 404.",
    "fix": "Поправить адрес или убрать ссылку.",
-   "shot": "snimki/cdd9151d.png"
+   "shot": "",
+   "id": "55b0cda99eab673964b40d83"
   },
   {
+   "evidence": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
+   "urls": [
+    "https://belaya-vorona.example/",
+    "https://belaya-vorona.example/blog/",
+    "https://belaya-vorona.example/blog/kak-my-rosli.html",
+    "https://belaya-vorona.example/kontakty.html",
+    "https://belaya-vorona.example/o-kompanii.html",
+    "https://belaya-vorona.example/politika.html",
+    "https://belaya-vorona.example/uslugi/",
+    "https://belaya-vorona.example/uslugi/generalnaya.html",
+    "https://belaya-vorona.example/uslugi/okna.html",
+    "https://belaya-vorona.example/voprosy.html"
+   ],
    "code": "god-podval",
    "title": "Старый год в подвале",
    "group": "Просрочено",
@@ -385,10 +541,13 @@
     "url": "https://belaya-vorona.example/"
    },
    "note": "",
-   "seen": "видно",
+   "seen": "",
    "why": "Первый признак, что сайтом не занимаются.",
    "fix": "Поставить текущий год.",
-   "shot": "snimki/3ef90376.png"
+   "shot": "",
+   "id": "beff1190040a1f780d3f9293"
   }
- ]
+ ],
+ "fixed": [],
+ "unchecked": []
 }

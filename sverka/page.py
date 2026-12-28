@@ -42,10 +42,16 @@ def phones(text: str) -> list[str]:
     return found
 
 
+def main_number(raw: str) -> str:
+    """Добавочный номер и параметры tel: не входят в основной номер."""
+    return re.split(r'[,;?]|доб|ext', raw, maxsplit=1, flags=re.I)[0].strip()
+
+
 def dialed(raw: str) -> str:
     """Что на самом деле наберёт телефон. Плюс впереди отменяет привычную замену 8 на 7."""
+    raw = main_number(raw)
     d = digits(raw)
-    if raw.strip().startswith('+'):
+    if raw.startswith('+'):
         return d
     if len(d) == 11 and d[0] == '8':
         return '7' + d[1:]

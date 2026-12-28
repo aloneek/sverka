@@ -5,10 +5,11 @@ import asyncio
 import zlib
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote
 
-from .contacts import MAIL, TEL, same
+from .contacts import MAIL, TEL, matches_phone
 from .model import Finding
-from .page import EMAIL, clean, dialed, phones
+from .page import EMAIL
 
 SHUT = 'страница не открылась'
 FIND = """async ([href, text]) => {
@@ -76,13 +77,13 @@ async def look(found: list[Finding], folder: Path, *, limit: int = 12, together:
                         got = await tab.evaluate(FIND, [f.href, f.text])
                         f.seen = got['state']
                         if f.kind is TEL and f.seen == 'видно':
-                            f.seen = 'исправляется на лету' if any(same(dialed(f.href.split(':', 1)[1]), n) for n in phones(got['label'])) else 'видно'
+                            f.seen = 'исправляется на лету' if matches_phone(unquote(f.href)[4:], got['label']) else 'видно'
                         if f.kind is MAIL and f.seen == 'видно' and f.right.value in [e.lower() for e in EMAIL.findall(got['label'])]:
                             f.seen = 'исправляется на лету'
                         if f.seen == 'видно' and got['clear']:
                             x, y, w, h = got['box']
                             left, top = max(0, min(x - 160, 1200 - 760)), max(0, min(y + min(h, 200) / 2 - 130, 800 - 260))
-                            name = f'{zlib.crc32(repr(f.key).encode()):08x}.png'
+                            name = f'{zlib.crc32(repr((url, f.key)).encode()):08x}.png'
                             await tab.screenshot(path=folder / name, clip={'x': left, 'y': top, 'width': 760, 'height': 260})
                             f.shot = f'{folder.name}/{name}'
                 except Error:

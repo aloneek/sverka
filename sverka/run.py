@@ -1,7 +1,7 @@
 """Сборка: обход, проверки, отсев повторов и цитат, которых нет на странице."""
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 import aiohttp
 
@@ -20,18 +20,31 @@ def inspect(site: Site) -> tuple[list[Finding], Counter]:
 
 def merge(site: Site, raw: list[Finding]) -> tuple[list[Finding], Counter]:
     """Один и тот же телефон в шапке каждой страницы это одна находка, а не сорок."""
-    kept: dict[tuple, Finding] = {}
-    places: dict[tuple, set] = {}
-    dropped: Counter = Counter()
+    valid, dropped = verified(site, raw)
+    return group(valid), dropped
+
+
+def verified(site: Site, raw: list[Finding]) -> tuple[list[Finding], Counter]:
+    valid, dropped = [], Counter()
     for f in raw:
-        if not proven(site, f):
+        if proven(site, f):
+            valid.append(f)
+        else:
             dropped[f.kind.code] += 1
-            continue
-        places.setdefault(f.key, set()).add(f.url)
-        kept.setdefault(f.key, f)
-    for key, f in kept.items():
-        f.pages = max(f.pages, len(places[key]))
-    return sorted(kept.values(), key=lambda f: (-f.kind.weight, not f.sure)), dropped
+    return valid, dropped
+
+
+def group(found: list[Finding]) -> list[Finding]:
+    copies = defaultdict(list)
+    for f in found:
+        copies[f.key].append(f)
+    kept = []
+    for items in copies.values():
+        best = next((f for f in items if f.seen == 'видно'), items[0])
+        best.urls = {url for f in items for url in (f.urls or {f.url})}
+        best.pages = max(best.pages, len(best.urls))
+        kept.append(best)
+    return sorted(kept, key=lambda f: (-f.kind.weight, not f.sure))
 
 
 def proven(site: Site, f: Finding) -> bool:
@@ -48,6 +61,11 @@ async def check(session: aiohttp.ClientSession, base: str, *, limit: int, delay:
     site = await Crawler(session, limit=limit, delay=delay, seconds=seconds).run(base)
     if not site.pages:
         return site, [], Counter()
-    found, dropped = inspect(site)
-    more, lost = merge(site, found + await outside(session, site, cache))
-    return site, more, dropped + lost
+    # У одинаковых ссылок на разных страницах может быть разный результат после JavaScript.
+    raw = [f for rule in CHECKS for f in rule(site)]
+    if not site.error:
+        raw.extend(await outside(session, site, cache))
+    else:
+        for code in ('pochta-domen', 'telegram-net'):
+            site.skipped[code] = 'обход прерван'
+    return site, *verified(site, raw)

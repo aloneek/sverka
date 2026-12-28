@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from .model import Finding, Kind, Side, Site
-from .page import Page, clean, digits, host_of, prices
+from .page import PRICE, Page, clean, digits, host_of, prices
 
 G = 'Противоречия'
 SNIPPET = Kind('cena-poisk', 'В описании для поиска другая цена', G, 3,
@@ -61,23 +61,76 @@ def sentence(text: str, start: int, end: int, reach: int = 110) -> str:
     return clean(text[left:right])
 
 
+UNIT = re.compile(r'^\s*(?:за\s+|в\s+|/)\s*(час|день|сутки|мес|год|метр|м²|м2|штуку|проект)', re.I)
+# Слова, которые стоят рядом с любой ценой и об услуге ничего не говорят.
+COMMON = {w[:5] for w in ('цена цены ценой стоимость стоит заказать заказ заказа услуга услуги услуг тариф пакет итого всего срок сроки оплата '
+                          'месяц для под при или как что это ключ наш наши ваш без уже руб рублей рубля').split()}
+THINGS = re.compile(r'\s*\+?\s*(?:клиент|проект|заказ|отзыв|лет\b|год|человек|компани|сайт|сотрудник|раз\b|кейс|объект|город|час|дн|мину|%)', re.I)
+
+
+@dataclass
+class Price:
+    prefix: str
+    value: int
+    phrase: str
+    topic: set[str]
+    unit: str
+
+
+def topic(text: str) -> set[str]:
+    return {w[:5] for w in re.findall(r'[а-яёa-z]{3,}', PRICE.sub(' ', text.lower()))} - COMMON
+
+
+def priced_phrases(text: str) -> Iterator[Price]:
+    """Цена и подпись к ней в той же строке: от прошлой цены или конца предложения до этой."""
+    for line in text.splitlines():
+        start = known = 0
+        for match in PRICE.finditer(line):
+            values = prices(line[:match.end()])
+            phrase = re.split(r'[.!?]\s+', line[start:match.end()])[-1].strip()
+            start = match.end()
+            skip = len(values) == known        # рекламный бюджет, штраф: это не цена услуги
+            known = len(values)
+            if skip or line[:match.start()].rstrip().endswith('+'):      # «+600 000 ₽ в месяц» это результат из кейса
+                continue
+            unit = UNIT.match(line[start:])
+            yield Price(*values[-1], phrase + (unit[0] if unit else ''), topic(phrase), unit[1].lower() if unit else '')
+
+
+def bare_numbers(text: str) -> set[int]:
+    """Цена бывает в таблице без знака рубля. «2500 клиентов» ценой не считается."""
+    rest = PRICE.sub(' | ', clean(text))
+    return {int(digits(m[0])) for m in re.finditer(r'\d{1,3}(?:[ .]\d{3})+|\d{3,}', rest) if not THINGS.match(rest[m.end():])}
+
+
 def price_in_snippet(site: Site) -> Iterator[Finding]:
     for page in site.pages:
+        everything = list(priced_phrases(page.text))
+        subject = topic(' '.join([page.description, page.title, *page.root.xpath('//h1//text()')]))
+        # Подпись целиком о другом («Уборка кухни» на странице про окна): эта цена ничего не подтверждает и не опровергает.
+        body = [q for q in everything if not q.topic or q.topic & subject]
+        if not body:
+            continue
+        numbers = bare_numbers(page.text) | {q.value for q in body}
         for label, meta in (('В описании', page.description), ('В заголовке', page.title)):
-            promised = [v for kind, v in prices(meta) if kind != 'до' and v >= 100]
-            body = prices(page.text)
-            if not promised or not body:
+            promised = [p for p in priced_phrases(meta) if p.prefix != 'до' and p.value >= 100]
+            if not promised or any(p.value in numbers for p in promised):
                 continue
-            numbers = {int(digits(n)) for n in re.findall(r'\d{1,3}(?:[ .]\d{3})+|\d{3,}', clean(page.text))} | {v for _, v in body}
-            lost = [v for v in promised if v not in numbers]
-            starts = sorted({v for kind, v in body if kind == 'от'})
-            if lost and len(lost) == len(promised):
-                shown = starts[:3] or sorted({v for _, v in body})[:3]
-                near = any(0.2 < v / lost[0] < 5 for v in shown)
-                if near:
-                    yield Finding(SNIPPET, page.url, Side(label, rub(lost[0]), meta), Side('На странице', ', '.join(rub(v) for v in shown)),
-                                  sure=bool(starts), note=f'Текст для поиска: «{meta[:200]}»', text=meta)
-                    break
+            p = promised[0]
+            starts = [q for q in body if q.prefix == 'от']
+            near = [q for q in starts or body if 0.2 < q.value / p.value < 5 and not (p.unit and q.unit and p.unit != q.unit)]
+            if not near:
+                continue
+            # Если у какой-то цены подпись ближе к обещанию, остальные строки прайса не показываем.
+            closest = max(len(q.topic & p.topic) for q in near)
+            near = [q for q in near if len(q.topic & p.topic) == closest]
+            shown = sorted({q.value for q in near})[:3]
+            # Уверенно только тогда, когда подпись у цены не называет ничего сверх темы страницы.
+            sure = any(q.value == shown[0] and q.topic <= subject for q in near) and bool(starts)
+            quote = next(q.phrase for q in near if q.value == shown[0])
+            yield Finding(SNIPPET, page.url, Side(label, rub(p.value), meta), Side('На странице', ', '.join(rub(v) for v in shown), quote),
+                          sure=sure, note=f'Текст для поиска: «{meta[:200]}». На странице: «{quote[:200]}»', text=meta)
+            break
 
 
 def rub(value: int) -> str:
@@ -107,7 +160,7 @@ def price_in_card(site: Site) -> Iterator[Finding]:
                 continue
             value = card.pop()
             there = own_prices(site, target)
-            anywhere = {int(digits(n)) for n in re.findall(r'\d{1,3}(?:[ .]\d{3})+|\d{3,}', clean(target.text))}
+            anywhere = {v for _, v in prices(target.text)}
             heading = clean(' '.join(target.root.xpath('//h1//text()'))) or target.title
             if there and value not in anywhere and 0.2 < there[0] / value < 5 and abs(there[0] - value) > value * 0.02 and stems(a.card) & stems(heading):
                 yield Finding(CARD, page.url, Side('В карточке', 'от ' + rub(value), a.card), Side('На странице услуги', 'от ' + rub(there[0]), url=target.url),

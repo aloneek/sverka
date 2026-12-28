@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import html
-import json
 import re
 import sys
 from collections import Counter
@@ -17,8 +16,8 @@ from .crawl import decode, session
 from .expired import facts
 from .judge import reread, unread
 from .page import clean, host_of
-from .report import GROUPS, summary, unhost, write
-from .run import check
+from .report import GROUPS, unhost, write
+from .run import check, group
 
 
 def options(argv: list[str] | None = None) -> argparse.Namespace:
@@ -30,36 +29,40 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument('--delay', type=float, default=0.5, help='пауза между запросами к одному сайту, секунды')
     p.add_argument('--no-browser', action='store_true', help='не открывать находки в браузере: быстрее, но без снимков')
     p.add_argument('--model', help='адрес модели с OpenAI-совместимым API: перечитает спорные находки')
+    p.add_argument('--demo', action='store_true', help='выдуманный сайт из пакета, без сети и браузера')
     p.add_argument('--facts', action='store_true', help='перепроверить саму базу фактов: источники открываются, цитаты на месте')
     p.add_argument('--version', action='version', version=__version__)
     o = p.parse_args(argv)
+    if o.demo:
+        if o.sites or o.list or o.model or o.facts:
+            p.error('--demo нельзя совмещать с адресом, --list, --model или --facts')
+        return o
     if o.list:
         o.sites += [s.strip() for s in o.list.read_text('utf-8').splitlines() if s.strip() and not s.startswith('#')]
     o.sites = list(dict.fromkeys(s if '://' in s else 'https://' + s for s in o.sites))
     if not o.sites and not o.facts:
-        p.error('нужен адрес сайта, --list или --facts')
+        p.error('нужен адрес сайта, --list, --demo или --facts')
     return o
 
 
 async def one(http, base: str, o: argparse.Namespace, folder: Path, cache: dict, gate: asyncio.Semaphore) -> dict:
     async with gate:
         site, found, _ = await check(http, base, limit=o.pages, delay=o.delay, seconds=max(60, o.pages * (o.delay + 2)), cache=cache)
-        if not site.pages:
+        if not site.pages and not site.limited:
             print(f'{unhost(host_of(base))}: {site.error}')
             return {'site': host_of(base), 'error': site.error, 'found': []}
-        if o.model:
+        if o.model and not site.error:
             found, removed = await reread(http, o.model, site, found)
             print(f'  модель сняла {len(removed)}')
         else:
             found = unread(site, found)
-        if not o.no_browser:
+        if not o.no_browser and not site.error:
             from .browser import look, settled
             await look(found, folder / 'snimki')
             found = settled(found)
-        old = folder / 'sverka.json'
-        before = json.loads(old.read_text('utf-8'))['found'] if old.exists() else None
-        data = write(site, found, folder, before=before)
-        print(f'{unhost(site.host)}: страниц {len(site.pages)}. {summary(data["found"])} {folder / "index.html"}')
+        found = group(found)
+        data = write(site, found, folder)
+        print(f'{unhost(site.host)}: страниц {len(site.pages)}. {data["summary"]} {folder / "index.html"}')
         return data
 
 
@@ -104,6 +107,11 @@ th,td{{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid #cfd6d2;
 
 async def main(argv: list[str] | None = None) -> int:
     o = options(argv)
+    if o.demo:
+        from .demo import demo
+        data = await demo(o.out, limit=o.pages)
+        print(f'{data["site"]}: страниц {data["pages"]}. {data["summary"]} {o.out / "index.html"}')
+        return 0
     if o.facts:
         return await verify_facts()
     many = len(o.sites) > 1
@@ -114,6 +122,8 @@ async def main(argv: list[str] | None = None) -> int:
     if many:
         table(rows, o.out)
         print('Сводка:', o.out / 'index.html')
+    if any(r.get('error') and r.get('limited') for r in rows):
+        return 2
     return 0 if any(not r.get('error') for r in rows) else 1
 
 

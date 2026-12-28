@@ -60,11 +60,16 @@ class Robots:
         return not self.closed and max(((n, ok) for n, ok, rx in self.rules if rx.match(path)), default=(0, True))[1]
 
 
+class RateLimited(Exception):
+    """Сервер остановил обход, включая перепроверку ссылок."""
+
+
 class Crawler:
-    def __init__(self, session: aiohttp.ClientSession, *, limit: int = 40, delay: float = 0.5, seconds: float = 120):
+    def __init__(self, session: aiohttp.ClientSession | None, *, limit: int = 40, delay: float = 0.5, seconds: float = 120):
         self.session, self.limit, self.delay, self.seconds = session, limit, delay, seconds
 
     async def fetch(self, url: str) -> tuple[int, str, str, str]:
+        assert self.session is not None
         async with self.session.get(url, allow_redirects=True, max_redirects=6) as r:
             kind = r.headers.get('content-type', '').lower()
             body = bytearray()
@@ -75,15 +80,31 @@ class Crawler:
                         break
             return r.status, str(r.url), kind, decode(bytes(body), r.charset)
 
+    async def request(self, url: str) -> tuple[int, str, str, str]:
+        result = await self.fetch(url)
+        if result[0] == 429:
+            raise RateLimited(url)
+        return result
+
     async def robots(self, base: str) -> Robots:
         try:
-            status, _, _, text = await self.fetch(urljoin(base, '/robots.txt'))
+            status, _, _, text = await self.request(urljoin(base, '/robots.txt'))
         except (aiohttp.ClientError, asyncio.TimeoutError):
             return Robots()
         return Robots(text if status == 200 else '', closed=status >= 500)
 
     async def run(self, base: str) -> Site:
         site = Site(base, [])
+        try:
+            await self.crawl(site)
+        except RateLimited as e:
+            site.error = f'Сайт ответил 429, обход остановлен на {e}.'
+            site.limited = True
+        return site
+
+    async def crawl(self, site: Site) -> None:
+        base = site.base
+        pending = []
         loop = asyncio.get_running_loop()
         stop = loop.time() + self.seconds
         rules = await self.robots(base)
@@ -97,19 +118,16 @@ class Crawler:
                 site.closed += 1
                 continue
             try:
-                status, real, kind, html = await self.fetch(url)
+                status, real, kind, html = await self.request(url)
             except (aiohttp.ClientError, asyncio.TimeoutError, UnicodeError, ValueError) as e:
                 if not site.pages:
                     site.error = f'сайт не открылся: {type(e).__name__}'
-                    return site
+                    return
                 continue
             if not site.pages and status == 200:
                 host = host_of(real)
-            if status == 429:
-                site.error = 'сайт попросил не торопиться (429), обход остановлен'
-                break
             if status in (404, 410) and origin[0]:
-                site.broken.append(Broken(url, status, *origin))
+                pending.append(Broken(url, status, *origin))
             elif status == 200 and 'html' in kind and host_of(real) == host and tidy(real).rstrip('/') not in done:
                 done.add(tidy(real).rstrip('/'))
                 page = Page(real, html, origin[0] or None)
@@ -125,19 +143,20 @@ class Crawler:
                     queue.append((rank(link, depth + 1, a.zone), depth + 1, link, (page.url, a.text, a.zone, a.raw)))
             elif status >= 400 and not site.pages:
                 site.error = f'сайт ответил {status}'
-                return site
+                return
             await asyncio.sleep(pause)
         site.limited = bool(queue)
         if not site.pages and not site.error:
             site.error = 'обход запрещён в robots.txt' if site.closed else 'на сайте нет страниц HTML'
-        site.broken = [b for b in site.broken if await self.still_dead(b)]
-        return site
+        for broken in pending:
+            if await self.still_dead(broken):
+                site.broken.append(broken)
 
     async def still_dead(self, b: Broken) -> bool:
         """404 перепроверяется: разовый сбой сервера не ошибка сайта."""
         await asyncio.sleep(self.delay)
         try:
-            return (await self.fetch(b.url))[0] in (404, 410)
+            return (await self.request(b.url))[0] in (404, 410)
         except (aiohttp.ClientError, asyncio.TimeoutError):
             return False
 

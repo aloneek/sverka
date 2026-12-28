@@ -84,16 +84,17 @@ async def outside(session: aiohttp.ClientSession, site: Site, cache: dict | None
         if why is None:
             silent[MAIL_DOMAIN.code] += 1
         elif why:
-            page, raw, text = places[0]
-            found.append(Finding(MAIL_DOMAIN, page.url, Side('На сайте', mail, raw or text), Side('Проверка', why), href=raw, text=clean(text) or mail, pages=len({p.url for p, _, _ in places})))
+            for page, raw, text in places:
+                found.append(Finding(MAIL_DOMAIN, page.url, Side('На сайте', mail, raw or text), Side('Проверка', why),
+                                     href=raw, text=clean(text) or mail))
     for name, places in names.items():
         there = await once(('tg', name.lower()), lambda n=name: telegram_exists(session, n))
         if there is None:
             silent[TELEGRAM.code] += 1
         elif not there:
-            page, raw, text = places[0]
-            found.append(Finding(TELEGRAM, page.url, Side('В ссылке', '@' + name, raw), Side('Telegram', 'имени и фото нет'), sure=False,
-                                 note='Страница t.me открывается пустой: так бывает, когда имя не занято или его сменили.', href=raw, text=text, pages=len({p.url for p, _, _ in places})))
+            for page, raw, text in places:
+                found.append(Finding(TELEGRAM, page.url, Side('В ссылке', '@' + name, raw), Side('Telegram', 'имени и фото нет'), sure=False,
+                                     note='Страница t.me открывается пустой: так бывает, когда имя не занято или его сменили.', href=raw, text=text))
     for code, n in silent.items():
         site.skipped[code] = f'внешний сервис не ответил, адресов: {n}'
     return found

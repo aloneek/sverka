@@ -8,7 +8,7 @@ from aiohttp import web
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
-PRIMER = ROOT / 'tests' / 'primer'
+from sverka.demo import PRIMER  # noqa: E402
 TODAY = date(2026, 12, 24)
 
 

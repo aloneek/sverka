@@ -41,14 +41,16 @@ class Finding:
     seen: str = ''             # что показал браузер: «видно», «не видно», «исправляется на лету»
     shot: str = ''
     title: str = ''
+    urls: set[str] = field(default_factory=set)  # все страницы, где встретилась находка
+    evidence: set[str] = field(default_factory=set)  # страницы для сравнения
 
     @property
     def key(self) -> tuple:
-        return self.kind.code, self.left.value, self.right.value
+        return self.kind.code, self.left.value, self.right.value, self.left.label if self.evidence else ''
 
     def as_dict(self) -> dict:
         side = lambda s: {'label': s.label, 'value': s.value, 'url': s.url or self.url}
-        return {'code': self.kind.code, 'title': self.title or self.kind.title, 'group': self.kind.group,
+        return {'evidence': sorted(self.evidence), 'urls': sorted(self.urls or {self.url}), 'code': self.kind.code, 'title': self.title or self.kind.title, 'group': self.kind.group,
                 'weight': self.kind.weight, 'sure': self.sure, 'url': self.url, 'pages': self.pages,
                 'left': side(self.left), 'right': side(self.right), 'note': self.note if self.kind.fix else '', 'seen': self.seen,
                 'why': self.kind.why, 'fix': self.kind.fix or self.note, 'shot': self.shot}

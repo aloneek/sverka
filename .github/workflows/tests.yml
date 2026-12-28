@@ -1,0 +1,29 @@
+name: Тесты
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Собрать и установить wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          wheel=(dist/*.whl)
+          python -m pip install "${wheel[0]}[test]"
+          python -m playwright install --with-deps chromium
+      - name: Запустить демо и тесты вне дерева исходников
+        run: |
+          cp -R tests pytest.ini "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          sverka --demo
+          python -m pytest
